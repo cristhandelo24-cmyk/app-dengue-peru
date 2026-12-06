@@ -8,7 +8,10 @@ import streamlit as st
 
 import pipeline as pl
 
-POB_DEFECTO = Path(__file__).parent / "data" / "poblacion_inei_2018_2026.csv"
+_BASE = Path(__file__).parent
+# Busca el CSV de población en data/ o en la raíz del repositorio
+POB_DEFECTO = next((p for p in [_BASE / "data" / "poblacion_inei_2018_2026.csv", _BASE / "poblacion_inei_2018_2026.csv"]
+                    if p.exists()), None)
 
 st.set_page_config(page_title="Dengue Perú: indicadores y pronóstico", layout="wide")
 st.title("Dengue en el Perú: indicadores y pronóstico exploratorio")
@@ -17,20 +20,23 @@ st.caption("Proyecto de Tutoría (Tecsup, C28-A). Los resultados describen casos
 
 with st.sidebar:
     st.header("1. Datos")
-    f_dengue = st.file_uploader("CSV de vigilancia de dengue (formato CDC Perú, separador ';')", type=["csv"])
+    f_dengue = st.file_uploader("CSV de vigilancia de dengue (formato CDC Perú)", type=["csv"])
     f_pob = st.file_uploader("CSV de población INEI (opcional)", type=["csv"])
     st.header("2. Periodo")
     anio_ini, anio_fin = st.slider("Años a analizar", 2000, 2030, (2018, 2024))
 
 if f_dengue is None:
     st.info("Sube el archivo de vigilancia de dengue para ver los resultados. "
-            "Debe tener las 14 columnas del conjunto de datos abiertos del CDC Perú.")
+            "Acepta el archivo 2000–2024 y el nuevo 2000–2025 del CDC Perú.")
     st.stop()
 
 
 @st.cache_data(show_spinner="Procesando datos…")
 def procesar(bytes_dengue, bytes_pob, a0, a1):
     import io
+    if not bytes_pob and POB_DEFECTO is None:
+        raise ValueError("No se encontró el CSV de población del INEI en el repositorio. "
+                         "Súbelo en la barra lateral (campo 'CSV de población INEI').")
     raw = pl.leer_dengue(io.BytesIO(bytes_dengue))
     pob = pl.leer_poblacion(io.BytesIO(bytes_pob) if bytes_pob else POB_DEFECTO)
     silver, calidad = pl.construir_silver(raw, a0, a1)
@@ -84,17 +90,43 @@ with t4:
 with t5:
     anios = sorted(anual.anio.unique())
     if len(anios) < 3:
-        st.warning("Se necesitan al menos tres años para entrenar, validar y probar el pronóstico.")
+        st.warning("Se necesitan al menos tres años para entrenar, calibrar y probar el pronóstico.")
     else:
-        anio_p = st.selectbox("Año de prueba", anios[2:][::-1])
+        st.subheader("Próximas semanas")
         try:
-            res, te = pl.pronostico(semanal, int(anio_p))
+            prox = pl.pronostico_proximas(semanal)
+            st.caption(f"Desde la última semana con datos ({prox.ultima_semana_con_datos.iloc[0]}). "
+                       "Rango del 80 %: en la prueba histórica, el valor real cayó dentro del rango "
+                       "en la mayoría de semanas (ver validación abajo).")
+            h_sel = st.radio("Horizonte", [1, 2], horizontal=True,
+                             format_func=lambda h: f"{h} semana" + ("s" if h > 1 else ""))
+            st.dataframe(prox[prox.horizonte_semanas == h_sel]
+                         .drop(columns=["horizonte_semanas", "ultima_semana_con_datos"])
+                         .rename(columns={"casos_ultima_semana": "casos última semana",
+                                          "pronostico": "pronóstico", "limite_inf": "mínimo (80 %)",
+                                          "limite_sup": "máximo (80 %)"}),
+                         hide_index=True, width="stretch")
+        except ValueError as e:
+            st.error(str(e))
+
+        st.subheader("Validación con años anteriores")
+        c1, c2 = st.columns(2)
+        anio_p = c1.selectbox("Año de prueba", anios[2:][::-1])
+        h_val = c2.selectbox("Semanas de anticipación", [1, 2], key="hval")
+        try:
+            res, te = pl.pronostico_rango(semanal, int(anio_p), h=int(h_val))
             st.dataframe(res, hide_index=True)
+            st.caption("Cobertura = % de semanas en que el valor real cayó dentro del rango del 80 %. "
+                       "Lo ideal es que se acerque a 80 %.")
             dep_p = st.selectbox("Departamento", sorted(te.departamento.unique()), key="dp")
-            d = te[te.departamento == dep_p].set_index("semana_pronosticada")[["target", "naive", "ridge"]]
-            st.line_chart(d.rename(columns={"target": "Real", "naive": "Baseline Naive", "ridge": "Ridge"}))
+            d = (te[te.departamento == dep_p].set_index("semana_target")
+                 [["target", "ridge", "limite_inf", "limite_sup", "naive"]]
+                 .rename(columns={"target": "Real", "ridge": "Ridge", "limite_inf": "Mínimo (80 %)",
+                                  "limite_sup": "Máximo (80 %)", "naive": "Baseline Naive"}))
+            st.line_chart(d)
             st.download_button("Descargar pronósticos (CSV)",
-                               te[["departamento", "anio_target", "semana_pronosticada", "target", "naive", "ridge"]]
+                               te[["departamento", "anio_target", "semana_target", "target", "naive", "ridge",
+                                   "limite_inf", "limite_sup"]]
                                .to_csv(index=False).encode("utf-8-sig"), "pronosticos.csv", "text/csv")
         except ValueError as e:
             st.error(str(e))
