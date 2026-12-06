@@ -4,6 +4,10 @@ Prototipo del proyecto de Tutoría (Tecsup, C28-A). Reproduce en pandas la lógi
 `dengue_avance3` de Databricks (Bronze → Silver → Gold → Ridge vs. Baseline Naive) y agrega
 la Fase 2, paso 1: pronóstico a 1 y 2 semanas con rango de error del 80 %.
 
+## Enlaces
+- App: https://4npxxdhdacsnclcqs63cus.streamlit.app/
+- Página web del proyecto: https://cristhandelo24-cmyk.github.io/app-dengue-peru/ (código en `docs/index.html`)
+
 ## Uso local
 ```bash
 pip install -r requirements.txt
