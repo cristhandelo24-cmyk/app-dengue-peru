@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dengue en el Perú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: boletín epidemiológico, sobrio y preciso
+   IDEA la sala situacional / boletín semanal del CDC: curva epidémica, tablas regladas
+   PICTURE la curva semanal nacional 2018–2024 como una masa roja que crece hasta el brote
+   COLOUR blanco, tinta #14161a, rojo brote #c0262d, verde azulado #0b5d63 para el modelo
+   TYPE Libre Caslon Text (títulos) + Inter (texto)
+   LAYOUT título y cifras arriba, curva a todo el ancho; en teléfono se apila */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1214);--ink:light-dark(#14161a,#eceef0);--mute:light-dark(#5b6168,#9aa2aa);--rule:light-dark(#d9dcdf,#2a3034);--red:light-dark(#c0262d,#ef5a5f);--teal:light-dark(#0b5d63,#3fb6bd);--wash:light-dark(#f6f1f0,#1a1517);--panel:light-dark(#f4f6f7,#161b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:14px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--teal)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:10px max(5vw,16px)}
+.top b{font-family:"Libre Caslon Text",Georgia,serif;font-size:17px;margin-right:auto}
+.top a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 0}
+.top a:hover{color:var(--red)}
+.hero{padding-bottom:12px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;margin:22px 0 8px;border-top:2px solid var(--ink)}
+.kpi{padding:12px 14px 10px 0;border-bottom:1px solid var(--rule)}
+.kpi strong{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(26px,3vw,36px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.r strong{color:var(--red)}
+#curve{min-height:360px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+<header class="top"><div class="wrap">
+<b>Dengue en el Perú, 2018–2024</b>
+<a href="#dengue">El dengue</a><a href="#datos">Datos</a><a href="#territorio">Territorio</a><a href="#ranking">Ranking</a><a href="#pronostico">Pronóstico</a><a href="#validacion">Validación 2025</a><a href="#fase2">Fase 2</a><a href="#app">App</a><a href="#proyecto">Proyecto</a>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+<h1>Los casos notificados de dengue se multiplicaron por 58 entre 2018 y 2024</h1>
+<p class="lead" style="margin-top:14px">Análisis descriptivo de 704 097 registros del sistema de vigilancia del CDC Perú, cruzados con la población del INEI, y un pronóstico exploratorio de los casos de la semana siguiente por departamento.</p>
+<div class="kpis">
+<div class="kpi"><strong>704 097</strong><span>casos notificados, 2018–2024</span></div>
+<div class="kpi r"><strong>75 %</strong><span>se concentró en 2023 y 2024</span></div>
+<div class="kpi r"><strong>815,23</strong><span>casos por 100 000 hab. en 2024 (15,24 en 2018)</span></div>
+<div class="kpi"><strong>16,6 %</strong><span>error (WAPE) del mejor modelo, Ridge</span></div>
+</div>
+<h3 style="margin-top:18px">Casos notificados por semana epidemiológica, todo el país</h3>
+<div class="fig" id="curve"><svg id="cv" role="img" aria-label="Curva semanal de casos de dengue 2018 a 2024"></svg></div>
+<p class="small" style="margin-top:8px">Fuente: elaboración propia con datos abiertos de vigilancia epidemiológica del CDC Perú (MINSA). 22 departamentos y Callao; Tacna y Huancavelica no figuran en la base.</p>
+</div></section>
+
+<style>
+#dengue{background:var(--wash)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px;margin-top:10px}
+.facts div{border-top:2px solid var(--red);padding-top:10px}
+.facts p{font-size:15px}
+.phases{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr);margin:18px 0 6px;font-size:14px}
+.phases div{padding:10px 12px;color:#fff}
+.phases div b{display:block;font-size:15px}
+</style>
+<section class="band" id="dengue"><div class="wrap">
+<h2>El dengue es una infección viral que transmite el mosquito Aedes aegypti</h2>
+<p class="lead">La mayoría de las infecciones no da síntomas, por eso este proyecto habla de casos <em>notificados</em> y no de casos reales.</p>
+<div class="phases" aria-label="Fases del dengue">
+<div style="background:#d0763a"><b>Febril</b>2 a 7 días</div>
+<div style="background:var(--red)"><b>Crítica</b>24 a 48 h</div>
+<div style="background:var(--teal)"><b>Recuperación</b>reabsorción de líquidos</div>
+</div>
+<p class="small">La fase crítica empieza cuando baja la fiebre: ahí puede aparecer el dengue grave (CDC, 2026).</p>
+<div class="facts">
+<div><h3>Transmisión</h3><p>Por la picadura de mosquitos hembra infectados, sobre todo <em>Aedes aegypti</em>, que pica de día. Hay cuatro serotipos: una infección protege contra ese serotipo, pero una segunda infección con otro aumenta el riesgo de dengue grave (OMS, 2024; MSF, 2022).</p></div>
+<div><h3>Síntomas</h3><p>Aparecen entre 4 y 10 días después de la picadura: fiebre alta, dolor de cabeza intenso, dolor detrás de los ojos, dolores musculares y articulares, náuseas y erupción. Cerca de 1 de cada 4 infecciones da síntomas (OMS, 2024; CDC, 2026).</p></div>
+<div><h3>Clasificación</h3><p>Sin signos de alarma (A97.0), con signos de alarma (A97.1) y dengue grave (A97.2). Los signos de alarma incluyen dolor abdominal, vómitos persistentes y sangrado de mucosas (CDC, 2026; NTS N.° 211-MINSA/DGIESP-2024).</p></div>
+<div><h3>Tratamiento y prevención</h3><p>No hay antiviral específico: se usa paracetamol y se evitan el ibuprofeno y la aspirina. La prevención es eliminar recipientes con agua estancada y evitar picaduras (OMS, 2024).</p></div>
+</div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.flow div{padding:12px;border:1px solid var(--rule);border-top:4px solid var(--c,var(--ink));background:var(--panel);font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="datos"><div class="wrap">
+<h2>Un pipeline Lakehouse convierte 1 millón de registros en indicadores comparables</h2>
+<p>Procesé los datos en Databricks con la arquitectura Medallion: cada capa guarda una versión más limpia que la anterior, y la original nunca se pierde.</p>
+<div class="flow">
+<div style="--c:#8a8f94"><b>Fuentes</b>CDC Perú (CSV 2000–2024) e INEI (población 2018–2026)</div>
+<div style="--c:#b87333"><b>Bronze</b>1 029 421 registros tal como llegan, con fecha y archivo de origen</div>
+<div style="--c:#7c858c"><b>Silver</b>704 097 registros de 2018–2024, limpios y validados</div>
+<div style="--c:#c9a227"><b>Gold</b>Tablas de casos, incidencia, persistencia, ranking y pronóstico</div>
+<div style="--c:var(--teal)"><b>Consumo</b>App web, informe y dashboard</div>
+</div>
+<div class="two">
+<div><h3>Controles de calidad</h3>
+<div class="scroll"><table><thead><tr><th>Control</th><th class="n">Resultado</th></tr></thead><tbody>
+<tr><td>Semanas o ubigeos inválidos</td><td class="n">0</td></tr>
+<tr><td>Edad fuera de 0–110 años</td><td class="n">3</td></tr>
+<tr><td>Coinciden en 7 atributos clave</td><td class="n">192 571 (27,35 %)</td></tr>
+<tr><td>Idénticos en las 14 columnas</td><td class="n">109 732 (15,58 %)</td></tr>
+<tr><td>Comparaciones de población que coinciden</td><td class="n">175 de 175</td></tr>
+</tbody></table></div></div>
+<div><h3>Tres indicadores para comparar de forma justa</h3>
+<p><b>Incidencia:</b> casos por cada 100 000 habitantes, para comparar departamentos de distinto tamaño.</p>
+<p><b>Variación interanual:</b> cuánto cambiaron los casos respecto del año anterior.</p>
+<p><b>Persistencia semanal:</b> cuántas semanas del año tuvieron al menos un caso.</p>
+<p class="small">Los registros repetidos se conservan: la fuente no tiene un identificador de caso para confirmar si son duplicados.</p></div>
+</div>
+</div></section>
+
+<style>
+#territorio{background:var(--panel)}
+.seg{display:inline-flex;border:1px solid var(--ink);margin:4px 0 14px}
+.seg button{font:600 15px Inter,sans-serif;background:transparent;color:var(--ink);border:0;padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bars{display:grid;gap:3px}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;align-items:center;gap:8px;font-size:14px}
+.br i{display:block;height:16px;background:var(--red)}
+.br.lo i{background:color-mix(in srgb,var(--red) 35%,transparent)}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<section class="band" id="territorio"><div class="wrap">
+<h2>Piura tiene más casos, pero Tumbes e Ica tienen la mayor carga por habitante</h2>
+<div class="two">
+<div>
+<p>Contar casos favorece a los departamentos más poblados. Lima reúne el 17,20 % de los casos del periodo, pero en 2023 su incidencia (275,70) estuvo por debajo de la nacional (777,88). Tumbes aportó solo el 3,41 % de los casos y tuvo la incidencia más alta de 2023.</p>
+<div class="seg" role="group" aria-label="Indicador"><button id="bInc" aria-pressed="true">Incidencia</button><button id="bCas" aria-pressed="false">Casos</button></div>
+<label class="small" for="yr" style="margin-left:10px">Año</label>
+<select id="yr" style="font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)"></select>
+<div class="bars" id="bars"></div>
+<p class="small" style="margin-top:8px">Incidencia: casos por 100 000 habitantes, con población proyectada del INEI.</p>
+</div>
+<div>
+<h3>Concentración del periodo 2018–2024</h3>
+<div class="scroll"><table><thead><tr><th>Departamento</th><th class="n">Casos</th><th class="n">% del total</th></tr></thead><tbody>
+<tr><td>Piura</td><td class="n">128 493</td><td class="n">18,25 %</td></tr>
+<tr><td>Lima</td><td class="n">121 134</td><td class="n">17,20 %</td></tr>
+<tr><td>La Libertad</td><td class="n">77 616</td><td class="n">11,02 %</td></tr>
+<tr><td>Ica</td><td class="n">63 910</td><td class="n">9,08 %</td></tr>
+<tr><td><b>Cuatro primeros</b></td><td class="n"></td><td class="n"><b>55,55 %</b></td></tr>
+<tr><td><b>Diez primeros</b></td><td class="n"></td><td class="n"><b>84,47 %</b></td></tr>
+</tbody></table></div>
+<h3 style="margin-top:22px">Quién aparece en los registros</h3>
+<div class="bars" id="prof"></div>
+<p class="small" style="margin-top:8px">Distribución de los casos notificados, no tasas de riesgo por grupo. El 88,76 % se clasificó como dengue sin signos de alarma y el 0,36 % como dengue grave.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.lv{display:inline-block;padding:2px 8px;font-size:13px;font-weight:600}
+.lv.Alta{background:var(--red);color:#fff}.lv.Media{background:color-mix(in srgb,var(--red) 22%,var(--bg));color:var(--ink)}.lv.Baja{border:1px solid var(--rule)}
+</style>
+<section class="band" id="ranking"><div class="wrap">
+<div class="two">
+<div>
+<h2>Ocho departamentos quedan en prioridad Alta para 2024</h2>
+<p>El ranking combina tres percentiles: incidencia (40 %), variación interanual (35 %) y persistencia semanal (25 %). Alta desde 0,67; Media desde 0,33.</p>
+<p>La Libertad, Lima, Áncash y San Martín siguieron entre los cinco primeros al cambiar los pesos a 50/20/30, por lo que su posición es la más estable.</p>
+<p>En 2024, quince departamentos registraron casos en las 52 semanas del año.</p>
+<p class="small">Es una herramienta exploratoria del proyecto, no una clasificación oficial de riesgo.</p>
+</div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Departamento</th><th class="n">Puntaje</th><th>Nivel</th></tr></thead><tbody id="rk"></tbody></table></div>
+</div>
+</div></section>
+
+<style>
+#pronostico{background:var(--wash)}
+#fc{min-height:320px}
+.mrow{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin-bottom:4px}
+.mrow i{display:block;height:18px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.mrow.best i{background:var(--teal)}
+.mrow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" id="pronostico"><div class="wrap">
+<h2>Un modelo lineal sencillo pronosticó mejor que los modelos de árboles</h2>
+<div class="two">
+<div>
+<p>Estimé los casos de la semana siguiente por departamento con cuatro modelos. Entrené con 2018–2022, elegí la configuración con 2023 y evalué con 2024, sin mezclar semanas de distintos años.</p>
+<h3>Error en la prueba 2024 (WAPE, menor es mejor)</h3>
+<div id="models"></div>
+<p class="small" style="margin-top:10px">Random Forest y Gradient Boosting no superaron el máximo semanal visto en entrenamiento (830 casos), mientras que en 2024 hubo semanas de 10 256. Ridge mejoró al Naive en 11 de 20 departamentos.</p>
+</div>
+<div>
+<label class="small" for="dsel">Departamento</label>
+<select id="dsel" style="font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)"></select>
+<div class="fig" id="fc"><svg id="fcs" role="img" aria-label="Casos reales y pronosticados en 2024"></svg></div>
+<div class="key"><span style="color:var(--ink)">━ Real</span><span style="color:var(--teal)">━ Ridge</span><span style="color:var(--red)">┄ Naive</span></div>
+</div>
+</div>
+</div></section>
+
+<style>
+#validacion{background:var(--bg)}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{padding:10px 0 10px 34px;border-bottom:1px solid var(--rule);position:relative;font-size:15px}
+.chk li::before{content:"✓";position:absolute;left:4px;top:8px;font-weight:700;color:var(--teal);font-size:18px}
+.chk li.x::before{content:"≈";color:var(--red)}
+#fc25{min-height:300px}
+</style>
+<section class="band" id="validacion"><div class="wrap">
+<h2>Con los datos nuevos de 2025, las cifras se confirman, pero el pronóstico no supera al método simple</h2>
+<p class="lead">En octubre de 2026 el CDC publicó el archivo actualizado hasta 2025. Lo usé para validar el proyecto con datos que no existían cuando lo construí.</p>
+<div class="two">
+<div>
+<h3>Los datos son reproducibles</h3>
+<ul class="chk">
+<li>Los registros de 2018 a 2024 del archivo nuevo son idénticos, año por año, a los del archivo usado en el proyecto: diferencia de 0 registros.</li>
+<li>El archivo trae 35 853 registros de 2025; la sala situacional del CDC informa 35 852 casos para ese año.</li>
+<li>Los totales anuales de 2020 a 2024 del proyecto coinciden exactamente con los de la sala situacional oficial del CDC.</li>
+<li>La aplicación procesa el archivo nuevo, que ahora usa coma como separador e incluye la columna <em>tipo_dx</em> (probable o confirmado).</li>
+</ul>
+<h3 style="margin-top:22px">2025 fue un año de baja transmisión</h3>
+<p>Hubo 35 853 casos y una incidencia nacional de 106,64 por 100 000 habitantes, frente a 815,23 en 2024. San Martín tuvo la incidencia más alta (1 241,59), seguida de Loreto (574,71) y Amazonas (460,89).</p>
+</div>
+<div>
+<h3>Pronóstico de la semana siguiente en 2025 (20 departamentos)</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="n">MAE</th><th class="n">WAPE</th><th class="n">Mejora al Naive</th></tr></thead><tbody>
+<tr><td>Baseline Naive</td><td class="n">7,6</td><td class="n">22,6 %</td><td class="n">—</td></tr>
+<tr><td>Ridge, entrenado 2018–2022</td><td class="n">7,9</td><td class="n">23,3 %</td><td class="n">3 de 20</td></tr>
+<tr><td>Ridge, reentrenado 2018–2024</td><td class="n">10,6</td><td class="n">31,4 %</td><td class="n">1 de 20</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">En 2025 el modelo prácticamente empató con el Naive, y al reentrenarlo con los años de brote empeoró: sobrestimó el total en unos 3 954 casos porque aprendió el crecimiento rápido de 2023 y 2024. La ventaja de Ridge en 2024 no se repitió, lo que confirma que el pronóstico debe usarse como apoyo exploratorio y que el siguiente paso es incorporar variables climáticas.</p>
+<label class="small" for="dsel25">Departamento</label>
+<select id="dsel25" style="font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)"></select>
+<div class="fig" id="fc25"><svg id="fcs25" role="img" aria-label="Casos reales y pronosticados en 2025"></svg></div>
+<div class="key"><span style="color:var(--ink)">━ Real 2025</span><span style="color:var(--teal)">━ Ridge (2018–2022)</span><span style="color:var(--red)">┄ Naive</span></div>
+</div>
+</div>
+</div></section>
+
+<style>
+#fase2{background:var(--wash)}
+#fb{min-height:320px}
+.hz{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin-bottom:4px}
+.hz i{display:block;height:16px;background:var(--teal)}
+.hz.bad i{background:color-mix(in srgb,var(--red) 70%,transparent)}
+.hz em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.road div{padding:10px 12px;border:1px solid var(--rule);background:var(--bg);font-size:14px}
+.road div.done{border-top:4px solid var(--teal)}
+.road div b{display:block;font-size:15px}
+@media(max-width:760px){.road{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fase2"><div class="wrap">
+<h2>Fase 2: el pronóstico ahora dice cuánto se puede equivocar</h2>
+<p class="lead">El dengue no se puede pronosticar con exactitud a varias semanas. Por eso el sistema da dos cosas: un pronóstico corto con un rango de error y, como siguiente paso, una alerta de riesgo con datos de clima.</p>
+<div class="two">
+<div>
+<h3>El error crece con cada semana de anticipación</h3>
+<p>Prueba con 2024, usando solo los casos de las semanas anteriores (sin clima). WAPE del modelo Ridge:</p>
+<div id="hzs"></div>
+<p class="small" style="margin-top:8px">A partir de la semana 3, el error pasa del 45 %. Usar lo pronosticado para pronosticar la semana siguiente no lo reduce: un valor estimado no trae información nueva. A 4 a 8 semanas lo que puede ayudar es el clima, que tiene un efecto con rezago.</p>
+<h3 style="margin-top:20px">Pronóstico a 1 y 2 semanas con rango del 80 %</h3>
+<div class="scroll"><table><thead><tr><th>Anticipación</th><th>Año</th><th class="n">Ridge</th><th class="n">Naive</th><th class="n">Cobertura</th></tr></thead><tbody>
+<tr><td>1 semana</td><td>2023</td><td class="n">17,5 %</td><td class="n">20,4 %</td><td class="n">81,2 %</td></tr>
+<tr><td>1 semana</td><td>2024</td><td class="n">16,6 %</td><td class="n">20,7 %</td><td class="n">75,6 %</td></tr>
+<tr><td>2 semanas</td><td>2023</td><td class="n">27,7 %</td><td class="n">33,8 %</td><td class="n">80,2 %</td></tr>
+<tr><td>2 semanas</td><td>2024</td><td class="n">27,8 %</td><td class="n">36,4 %</td><td class="n">71,9 %</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">Cobertura: porcentaje de semanas en que el valor real cayó dentro del rango. Lo ideal es 80 %. El rango se calcula con los errores del modelo en las últimas 26 semanas (método conformal), así que se ajusta al tamaño de cada departamento.</p>
+</div>
+<div>
+<label class="small" for="bsel">Departamento</label>
+<select id="bsel" style="font:16px Inter,sans-serif;min-height:44px;padding:6px 10px;margin-left:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)"></select>
+<div class="fig" id="fb"><svg id="fbs" role="img" aria-label="Pronóstico 2024 a 1 semana con rango del 80 %"></svg></div>
+<div class="key"><span style="color:var(--ink)">━ Real 2024</span><span style="color:var(--teal)">━ Ridge (1 semana)</span><span style="color:var(--teal);opacity:.7">▇ Rango 80 %</span></div>
+<p class="small" style="margin-top:8px">Ejemplo: Piura, semana 12 de 2024. El modelo pronosticó 2 377 casos con un rango de 1 511 a 3 775; el real fue 2 475.</p>
+</div>
+</div>
+<h3 style="margin-top:26px">Hoja de ruta</h3>
+<div class="road">
+<div class="done"><b>1. Rango de error ✓</b>Pronóstico a 1–2 semanas con mínimo y máximo</div>
+<div><b>2. Semáforo</b>Canal endémico por departamento</div>
+<div><b>3. Alerta sin clima</b>¿Detecta los brotes a tiempo?</div>
+<div><b>4. Alerta con clima</b>Lluvia, temperatura y humedad (ERA5)</div>
+<div><b>5. Automatización</b>Actualización semanal con GitHub Actions</div>
+</div>
+<p class="small" style="margin-top:12px">Limitación principal: el archivo abierto del CDC se actualiza más o menos una vez al año, mientras que el clima llega cada semana. El sistema funciona a dos velocidades y muestra siempre hasta qué semana llegan los datos de casos.</p>
+</div></section>
+
+<style>
+#app{background:var(--teal);color:#fff}
+#app h2{color:#fff}
+#app p{color:#e6f3f3}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;background:#fff;color:#0b5d63;font-weight:700;text-decoration:none;margin:8px 10px 0 0}
+.btn.o{background:transparent;color:#fff;border:1px solid #fff}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid rgba(255,255,255,.25)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border:1px solid #fff;display:grid;place-items:center;font-weight:700}
+</style>
+<section class="band" id="app"><div class="wrap two">
+<div>
+<h2>Sube tu archivo y obtén los indicadores en segundos</h2>
+<p>La aplicación web reproduce el mismo pipeline del proyecto en Python: valida el archivo, calcula los indicadores y muestra el pronóstico. Con el archivo 2000–2024 da las mismas cifras de esta página.</p>
+<a class="btn" id="appBtn" href="https://4npxxdhdacsnclcqs63cus.streamlit.app/" target="_blank" rel="noopener">Abrir la aplicación</a>
+<a class="btn o" href="https://github.com/cristhandelo24-cmyk/app-dengue-peru">Ver el código en GitHub</a>
+</div>
+<ol class="steps">
+<li>Descarga el CSV de vigilancia de dengue del portal de datos abiertos del Perú (sirve el archivo 2000–2024 o el nuevo 2000–2025).</li>
+<li>Súbelo en el primer campo de la aplicación. La población del INEI ya viene incluida.</li>
+<li>Elige el periodo y revisa las pestañas: Calidad, Evolución, Departamentos, Ranking y Pronóstico.</li>
+<li>En Pronóstico verás las próximas 1–2 semanas por departamento, con mínimo y máximo, y puedes descargar los resultados en CSV.</li>
+</ol>
+</div></section>
+
+<style>
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.cols3 ul{padding-left:18px;margin:0;font-size:15px}
+.cols3 li{margin-bottom:6px}
+</style>
+<section class="band" id="proyecto"><div class="wrap">
+<h2>Cómo se gobierna, cuánto cuesta y qué no se puede concluir</h2>
+<div class="cols3">
+<div><h3>Gobierno de datos</h3><ul>
+<li>Fuentes oficiales y públicas: CDC Perú e INEI.</li>
+<li>La capa Bronze guarda el dato original con su fecha de carga.</li>
+<li>Solo se publican conteos agregados por departamento (Ley N.° 29733).</li>
+<li>La app procesa el archivo en memoria y no lo guarda.</li></ul></div>
+<div><h3>Costos del prototipo</h3><ul>
+<li>Databricks Free Edition: US$ 0 (uso no comercial).</li>
+<li>Python, pandas y scikit-learn: US$ 0, código abierto.</li>
+<li>Streamlit Community Cloud: US$ 0.</li>
+<li>Power BI Pro, para compartir un dashboard: US$ 14 por usuario al mes.</li></ul></div>
+<div><h3>Limitaciones</h3><ul>
+<li>Son casos notificados, no todos los casos reales.</li>
+<li>Tacna y Huancavelica no figuran en la base.</li>
+<li>No incluye clima, movilidad ni control vectorial.</li>
+<li>El pronóstico es exploratorio, no un sistema de alerta. A más de 2 semanas el error pasa del 45 %.</li></ul></div>
+</div>
+</div></section>
+
+<style>
+footer{border-top:2px solid var(--ink)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+footer p,footer li{font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px;margin:0}
+</style>
+<footer class="band"><div class="wrap">
+<div><h3>Cristhian Denilson Aquino Quispe</h3>
+<p>Big Data y Ciencia de Datos, 4.º ciclo. Tecsup, Lima. Curso de Tutoría, sección C28-A. Docente: Raúl López Amesquita. 2026.</p></div>
+<div><h3>Fuentes</h3><ul>
+<li>CDC Perú. Vigilancia epidemiológica de dengue, archivos 2000–2024 y 2000–2025. <a href="https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue">datosabiertos.gob.pe</a></li>
+<li>CDC Perú (2026). Sala situacional de dengue, SE 25-2026. <a href="https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE25/dengue.pdf">dge.gob.pe</a></li>
+<li>INEI (2025). Población total proyectada por departamento, provincia y distrito, 2018–2026. <a href="https://www.gob.pe/institucion/inei/informes-publicaciones/6894980-peru-poblacion-total-proyectada-al-30-de-junio-de-cada-ano-segun-departamento-provincia-y-distrito-2018-2026">gob.pe</a></li>
+<li>OMS (2024). Dengue y dengue grave. <a href="https://www.who.int/es/news-room/fact-sheets/detail/dengue-and-severe-dengue">who.int</a></li>
+<li>CDC (2026). Características clínicas del dengue. <a href="https://www.cdc.gov/dengue/es/hcp/clinical-signs/caracteristicas-clinicas-del-dengue.html">cdc.gov</a></li>
+<li>MINSA (2024). NTS N.° 211-MINSA/DGIESP-2024, atención integral de pacientes con dengue.</li>
+<li>Médecins Sans Frontières (2022). Dengue, Guía clínica y terapéutica.</li>
+</ul></div>
+</div></footer>
+<script>
+const D={"weekly":[[2018,1,183],[2018,2,195],[2018,3,186],[2018,4,175],[2018,5,177],[2018,6,163],[2018,7,124],[2018,8,113],[2018,9,134],[2018,10,132],[2018,11,108],[2018,12,130],[2018,13,108],[2018,14,124],[2018,15,160],[2018,16,149],[2018,17,138],[2018,18,124],[2018,19,108],[2018,20,83],[2018,21,74],[2018,22,65],[2018,23,73],[2018,24,43],[2018,25,51],[2018,26,36],[2018,27,42],[2018,28,50],[2018,29,30],[2018,30,29],[2018,31,29],[2018,32,26],[2018,33,21],[2018,34,30],[2018,35,23],[2018,36,22],[2018,37,25],[2018,38,31],[2018,39,53],[2018,40,39],[2018,41,38],[2018,42,66],[2018,43,68],[2018,44,75],[2018,45,63],[2018,46,89],[2018,47,92],[2018,48,127],[2018,49,113],[2018,50,134],[2018,51,96],[2018,52,131],[2019,1,175],[2019,2,205],[2019,3,196],[2019,4,217],[2019,5,203],[2019,6,141],[2019,7,146],[2019,8,165],[2019,9,132],[2019,10,153],[2019,11,202],[2019,12,201],[2019,13,303],[2019,14,294],[2019,15,214],[2019,16,215],[2019,17,192],[2019,18,200],[2019,19,198],[2019,20,210],[2019,21,190],[2019,22,180],[2019,23,216],[2019,24,223],[2019,25,168],[2019,26,149],[2019,27,158],[2019,28,134],[2019,29,110],[2019,30,119],[2019,31,133],[2019,32,111],[2019,33,119],[2019,34,132],[2019,35,94],[2019,36,111],[2019,37,114],[2019,38,111],[2019,39,187],[2019,40,218],[2019,41,229],[2019,42,311],[2019,43,384],[2019,44,475],[2019,45,817],[2019,46,1069],[2019,47,970],[2019,48,937],[2019,49,882],[2019,50,787],[2019,51,751],[2019,52,736],[2020,1,570],[2020,2,702],[2020,3,833],[2020,4,944],[2020,5,1035],[2020,6,1062],[2020,7,1095],[2020,8,1060],[2020,9,1130],[2020,10,1478],[2020,11,1190],[2020,12,1001],[2020,13,955],[2020,14,1052],[2020,15,1028],[2020,16,1442],[2020,17,1271],[2020,18,1119],[2020,19,958],[2020,20,926],[2020,21,828],[2020,22,543],[2020,23,413],[2020,24,386],[2020,25,358],[2020,26,280],[2020,27,272],[2020,28,208],[2020,29,203],[2020,30,217],[2020,31,323],[2020,32,355],[2020,33,450],[2020,34,489],[2020,35,422],[2020,36,582],[2020,37,626],[2020,38,739],[2020,39,820],[2020,40,896],[2020,41,962],[2020,42,1093],[2020,43,1230],[2020,44,1415],[2020,45,1614],[2020,46,1616],[2020,47,1665],[2020,48,1455],[2020,49,1485],[2020,50,1476],[2020,51,1351],[2020,52,1126],[2020,53,1183],[2021,1,1534],[2021,2,1175],[2021,3,1111],[2021,4,944],[2021,5,913],[2021,6,839],[2021,7,870],[2021,8,928],[2021,9,1075],[2021,10,1212],[2021,11,1315],[2021,12,1190],[2021,13,1066],[2021,14,1089],[2021,15,1051],[2021,16,1018],[2021,17,963],[2021,18,893],[2021,19,1018],[2021,20,1042],[2021,21,859],[2021,22,875],[2021,23,876],[2021,24,786],[2021,25,716],[2021,26,670],[2021,27,569],[2021,28,542],[2021,29,517],[2021,30,419],[2021,31,466],[2021,32,466],[2021,33,528],[2021,34,427],[2021,35,426],[2021,36,485],[2021,37,472],[2021,38,537],[2021,39,592],[2021,40,536],[2021,41,655],[2021,42,791],[2021,43,752],[2021,44,830],[2021,45,986],[2021,46,1120],[2021,47,1136],[2021,48,1241],[2021,49,1113],[2021,50,1140],[2021,51,1033],[2021,52,984],[2022,1,1051],[2022,2,996],[2022,3,935],[2022,4,962],[2022,5,1238],[2022,6,1380],[2022,7,1565],[2022,8,1759],[2022,9,1810],[2022,10,1910],[2022,11,2090],[2022,12,2139],[2022,13,2370],[2022,14,2549],[2022,15,2695],[2022,16,3056],[2022,17,2868],[2022,18,2831],[2022,19,2604],[2022,20,2093],[2022,21,1609],[2022,22,1342],[2022,23,1135],[2022,24,941],[2022,25,758],[2022,26,732],[2022,27,669],[2022,28,620],[2022,29,576],[2022,30,404],[2022,31,461],[2022,32,497],[2022,33,515],[2022,34,411],[2022,35,441],[2022,36,416],[2022,37,448],[2022,38,451],[2022,39,455],[2022,40,435],[2022,41,500],[2022,42,567],[2022,43,654],[2022,44,857],[2022,45,1001],[2022,46,1240],[2022,47,1202],[2022,48,1126],[2022,49,980],[2022,50,987],[2022,51,920],[2022,52,966],[2023,1,1504],[2023,2,1385],[2023,3,1722],[2023,4,1623],[2023,5,1759],[2023,6,1989],[2023,7,2128],[2023,8,2325],[2023,9,2336],[2023,10,2385],[2023,11,2838],[2023,12,3616],[2023,13,3955],[2023,14,4221],[2023,15,6306],[2023,16,7333],[2023,17,8385],[2023,18,11348],[2023,19,14508],[2023,20,19269],[2023,21,17311],[2023,22,17274],[2023,23,15031],[2023,24,12809],[2023,25,10484],[2023,26,8317],[2023,27,7731],[2023,28,7197],[2023,29,6342],[2023,30,4765],[2023,31,4987],[2023,32,4656],[2023,33,3982],[2023,34,3570],[2023,35,3110],[2023,36,2846],[2023,37,2537],[2023,38,2096],[2023,39,1893],[2023,40,1775],[2023,41,1605],[2023,42,1574],[2023,43,1409],[2023,44,1387],[2023,45,1556],[2023,46,1530],[2023,47,1590],[2023,48,1539],[2023,49,1364],[2023,50,1253],[2023,51,1119],[2023,52,1067],[2024,1,1623],[2024,2,1751],[2024,3,2212],[2024,4,2734],[2024,5,3818],[2024,6,5350],[2024,7,7485],[2024,8,10442],[2024,9,13865],[2024,10,15274],[2024,11,18037],[2024,12,18440],[2024,13,17586],[2024,14,21628],[2024,15,21182],[2024,16,21351],[2024,17,17155],[2024,18,14917],[2024,19,12189],[2024,20,9352],[2024,21,6558],[2024,22,4148],[2024,23,2828],[2024,24,2054],[2024,25,1623],[2024,26,990],[2024,27,904],[2024,28,695],[2024,29,525],[2024,30,391],[2024,31,424],[2024,32,413],[2024,33,440],[2024,34,444],[2024,35,402],[2024,36,469],[2024,37,432],[2024,38,427],[2024,39,356],[2024,40,480],[2024,41,419],[2024,42,474],[2024,43,604],[2024,44,681],[2024,45,824],[2024,46,969],[2024,47,1133],[2024,48,975],[2024,49,1069],[2024,50,1044],[2024,51,1005],[2024,52,940]],"annual":[[2018,4698,15.24],[2019,15287,48.69],[2020,47932,150.31],[2021,44791,138.68],[2022,63217,193.55],[2023,256641,777.88],[2024,271531,815.23]],"deps":[{"n":"Amazonas","casos":11878,"c":[109,164,873,2369,3575,3271,1517],"inc":[25.96,38.69,204.54,552.84,832.4,760.8,352.69],"sem24":52,"var24":-53.6},{"n":"Áncash","casos":32646,"c":[6,20,0,28,2145,11658,18789],"inc":[0.52,1.71,0.0,2.36,179.62,972.68,1562.92],"sem24":52,"var24":61.2},{"n":"Apurímac","casos":11,"c":[0,0,0,0,0,0,11],"inc":[0.0,0.0,0.0,0.0,0.0,0.0,2.58],"sem24":6,"var24":null},{"n":"Arequipa","casos":28,"c":[0,0,0,7,0,0,21],"inc":[0.0,0.0,0.0,0.46,0.0,0.0,1.31],"sem24":12,"var24":null},{"n":"Ayacucho","casos":5382,"c":[202,95,1583,1663,782,695,362],"inc":[30.65,14.3,236.9,248.22,116.62,103.67,54.05],"sem24":50,"var24":-47.9},{"n":"Cajamarca","casos":18625,"c":[6,398,266,4015,3639,7451,2850],"inc":[0.42,27.49,18.3,275.9,250.24,513.35,196.86],"sem24":52,"var24":-61.8},{"n":"Callao","casos":8133,"c":[0,0,4,9,8,2356,5756],"inc":[0.0,0.0,0.35,0.78,0.68,197.84,475.85],"sem24":38,"var24":144.3},{"n":"Cusco","casos":13035,"c":[79,54,2499,1982,3687,2630,2104],"inc":[5.98,4.03,184.15,144.68,267.06,189.24,150.5],"sem24":52,"var24":-20.0},{"n":"Huánuco","casos":8657,"c":[25,35,1133,2811,1580,2298,775],"inc":[3.3,4.61,149.03,370.64,209.21,305.95,103.82],"sem24":52,"var24":-66.3},{"n":"Ica","casos":63910,"c":[127,51,7144,4208,5084,16889,30407],"inc":[13.76,5.37,732.58,421.58,498.41,1621.9,2862.25],"sem24":44,"var24":80.0},{"n":"Junín","casos":20429,"c":[51,482,3738,5090,4157,3580,3331],"inc":[3.82,35.7,274.56,371.8,302.5,259.83,241.28],"sem24":52,"var24":-7.0},{"n":"La Libertad","casos":77616,"c":[3,366,390,262,162,26502,49931],"inc":[0.15,18.49,19.34,12.79,7.8,1259.45,2344.02],"sem24":52,"var24":88.4},{"n":"Lambayeque","casos":45336,"c":[4,770,568,843,2386,31460,9305],"inc":[0.31,59.59,43.33,63.58,178.19,2329.23,683.41],"sem24":52,"var24":-70.4},{"n":"Lima","casos":121134,"c":[11,46,350,1190,938,30735,87864],"inc":[0.11,0.44,3.29,11.0,8.54,275.7,777.21],"sem24":52,"var24":185.9},{"n":"Loreto","casos":40799,"c":[1833,2547,7800,5115,8926,6582,7996],"inc":[183.24,250.88,759.08,493.22,854.26,625.93,756.06],"sem24":52,"var24":21.5},{"n":"Madre de Dios","casos":19197,"c":[1234,7398,3233,1333,3641,1853,505],"inc":[764.92,4412.13,1860.07,741.84,1963.04,968.84,256.22],"sem24":50,"var24":-72.7},{"n":"Moquegua","casos":1,"c":[1,0,0,0,0,0,0],"inc":[0.54,0.0,0.0,0.0,0.0,0.0,0.0],"sem24":0,"var24":null},{"n":"Pasco","casos":3367,"c":[3,36,377,616,496,1156,683],"inc":[1.1,13.23,138.65,227.44,184.18,432.27,257.36],"sem24":52,"var24":-40.9},{"n":"Piura","casos":128493,"c":[525,70,125,4072,12151,79304,32246],"inc":[26.59,3.48,6.1,196.05,577.77,3728.28,1499.83],"sem24":52,"var24":-59.3},{"n":"Puno","casos":629,"c":[0,65,20,51,25,267,201],"inc":[0.0,5.25,1.62,4.14,2.04,21.92,16.63],"sem24":23,"var24":-24.7},{"n":"San Martín","casos":33584,"c":[98,1969,4955,4532,4270,6890,10870],"inc":[11.31,222.67,550.77,496.56,461.93,736.75,1149.63],"sem24":52,"var24":57.8},{"n":"Tumbes","casos":24000,"c":[64,508,3093,1455,723,12890,5267],"inc":[26.52,205.92,1229.72,569.0,278.55,4898.09,1975.23],"sem24":52,"var24":-59.1},{"n":"Ucayali","casos":27207,"c":[317,213,9781,3140,4842,8174,740],"inc":[56.73,37.08,1660.3,521.25,787.29,1303.18,115.76],"sem24":52,"var24":-90.9}],"rank":[["La Libertad",0.948,"Alta"],["Lima",0.896,"Alta"],["Áncash",0.878,"Alta"],["San Martín",0.826,"Alta"],["Loreto",0.773,"Alta"],["Ica",0.763,"Alta"],["Tumbes",0.738,"Alta"],["Piura",0.685,"Alta"],["Junín",0.651,"Media"],["Pasco",0.634,"Media"],["Callao",0.63,"Media"],["Amazonas",0.616,"Media"],["Cusco",0.599,"Media"],["Lambayeque",0.563,"Media"],["Cajamarca",0.494,"Media"],["Huánuco",0.424,"Media"],["Ucayali",0.389,"Media"],["Ayacucho",0.331,"Media"],["Madre de Dios",0.313,"Baja"],["Puno",0.306,"Baja"],["Apurímac",0.074,"Baja"],["Arequipa",0.067,"Baja"],["Moquegua",0.028,"Baja"]],"fc":{"Lima":{"real":[31,44,74,128,284,494,857,1501,2333,3380,4687,5291,6142,8712,9132,10256,8461,7690,6508,4487,3092,1635,979,587,381,198,137,55,48,32,24,17,11,16,25,12,15,10,10,14,8,3,6,11,6,5,4,3,10,6,6,6],"naive":[21,31,44,74,128,284,494,857,1501,2333,3380,4687,5291,6142,8712,9132,10256,8461,7690,6508,4487,3092,1635,979,587,381,198,137,55,48,32,24,17,11,16,25,12,15,10,10,14,8,3,6,11,6,5,4,3,10,6,6],"ridge":[21.8,31.7,46.1,77.8,135.6,301.6,523.3,902.9,1578.4,2439.7,3508.7,4830.1,5353.9,6118.6,8766.4,9065.2,10072.5,7965.6,6927.5,5696.7,3556.6,2246.8,872.8,380.5,196.5,134.8,58.9,53.4,3.0,16.4,15.6,13.4,11.5,6.5,13.6,24.5,10.8,14.0,8.9,8.9,14.3,8.0,2.8,6.5,12.3,7.3,6.3,5.3,4.2,12.3,8.1,7.8]},"La Libertad":{"real":[372,359,481,657,1009,1415,1937,2792,3854,3888,4382,3996,3512,4055,3954,3533,2575,2065,1306,1153,729,515,350,281,189,100,79,67,44,30,21,15,18,20,25,10,8,11,4,14,7,10,5,8,11,8,13,2,8,11,14,9],"naive":[165,372,359,481,657,1009,1415,1937,2792,3854,3888,4382,3996,3512,4055,3954,3533,2575,2065,1306,1153,729,515,350,281,189,100,79,67,44,30,21,15,18,20,25,10,8,11,4,14,7,10,5,8,11,8,13,2,8,11,14],"ridge":[153.2,380.9,365.5,485.8,669.1,1031.8,1456.0,1986.4,2865.4,3948.7,3889.9,4308.4,3804.6,3196.4,3793.1,3693.9,3242.5,2220.5,1673.1,928.0,850.2,502.6,333.8,226.1,186.6,126.2,51.0,45.2,44.1,28.3,19.5,12.7,8.6,14.2,17.9,24.0,7.9,5.6,9.6,2.5,14.3,7.2,10.2,5.4,8.3,12.3,9.0,14.5,2.6,8.9,12.8,15.8]},"Piura":{"real":[271,288,350,429,559,739,985,1389,1763,1998,2385,2475,1956,2555,2280,2046,1749,1292,1251,1134,840,556,370,339,288,163,161,124,79,50,54,34,58,52,42,70,56,62,36,75,58,64,64,74,76,76,75,84,92,84,59,37],"naive":[163,271,288,350,429,559,739,985,1389,1763,1998,2385,2475,1956,2555,2280,2046,1749,1292,1251,1134,840,556,370,339,288,163,161,124,79,50,54,34,58,52,42,70,56,62,36,75,58,64,64,74,76,76,75,84,92,84,59],"ridge":[148.7,271.2,290.7,354.8,434.3,564.8,751.4,1003.4,1420.7,1796.3,2007.4,2377.4,2425.0,1811.6,2434.5,2138.5,1863.8,1567.3,1064.5,1062.5,984.2,699.0,425.4,248.6,248.4,228.8,116.5,129.0,99.5,57.9,35.6,44.2,27.7,57.1,53.1,41.5,72.8,57.1,62.9,35.3,76.6,60.1,65.2,66.4,75.5,78.5,77.7,76.3,85.5,94.2,85.0,57.3]},"Ica":{"real":[126,181,236,338,487,744,1146,1587,2030,2255,2523,2742,2666,2602,2370,2274,1578,1462,1061,753,412,299,211,109,80,34,27,18,8,0,3,4,3,5,2,0,2,0,2,2,3,5,6,4,0,0,0,0,1,0,4,2],"naive":[82,126,181,236,338,487,744,1146,1587,2030,2255,2523,2742,2666,2602,2370,2274,1578,1462,1061,753,412,299,211,109,80,34,27,18,8,0,3,4,3,5,2,0,2,0,2,2,3,5,6,4,0,0,0,0,1,0,4],"ridge":[78.4,126.9,187.5,245.1,351.6,505.1,772.0,1191.0,1641.1,2078.7,2267.2,2494.8,2679.5,2549.1,2446.8,2178.6,2070.6,1335.9,1231.4,853.0,556.0,252.2,168.9,125.2,49.0,45.1,10.1,12.5,11.8,4.5,0.0,3.9,6.3,6.0,8.6,5.3,3.2,5.7,3.9,6.3,6.7,7.8,10.2,11.2,9.1,4.7,4.8,5.2,5.5,6.9,5.9,10.2]},"Tumbes":{"real":[64,72,72,99,128,139,156,172,197,299,364,405,300,349,311,298,243,212,148,140,137,118,87,80,86,54,53,56,49,31,36,34,22,22,18,28,21,28,14,19,15,9,12,10,12,9,6,6,7,10,6,4],"naive":[33,64,72,72,99,128,139,156,172,197,299,364,405,300,349,311,298,243,212,148,140,137,118,87,80,86,54,53,56,49,31,36,34,22,22,18,28,21,28,14,19,15,9,12,10,12,9,6,6,7,10,6],"ridge":[31.4,66.9,75.2,74.2,101.7,131.0,140.6,156.3,170.3,194.3,302.5,369.2,405.4,282.7,326.5,286.1,270.5,216.9,182.9,119.2,115.2,119.5,103.0,73.2,67.4,76.5,44.2,44.9,50.2,43.4,25.6,31.6,30.6,18.4,19.6,15.9,27.4,20.8,28.2,13.5,18.5,15.2,8.7,13.0,11.2,13.7,10.9,7.6,7.9,9.3,12.8,8.6]}},"prof":{"sexo":{"F":379437,"M":324660},"edad":{"30-59":271743,"18-29":157738,"0-11":111917,"12-17":94850,"60+":67846,"Sin dato":3},"dx":{"Dengue sin signos de alarma":624933,"Dengue con signos de alarma":76623,"Dengue grave":2541}},"models":[{"modelo":"Ridge","MAE":43.295,"RMSE":156.037,"WAPE (%)":16.584},{"modelo":"Baseline Naive","MAE":54.157,"RMSE":191.5,"WAPE (%)":20.745}]};
+{
+const nf=(x,d=0)=>{const s=Math.abs(x).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');return (x<0?'−':'')+s.join(',')};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// curva semanal nacional
+const cv=document.getElementById('cv');
+const drawCurve=()=>{
+  const W=cv.clientWidth,H=cv.clientHeight,ml=W<520?36:52,mr=12,mt=24,mb=30,w=W-ml-mr,h=H-mt-mb;
+  const pts=D.weekly,n=pts.length,max=22000;
+  const x=i=>ml+i*w/(n-1),y=v=>mt+h-v*h/max;
+  let area=`M${x(0)},${y(0)}`+pts.map((p,i)=>`L${x(i).toFixed(1)},${y(p[2]).toFixed(1)}`).join('')+`L${x(n-1)},${y(0)}Z`;
+  let g='';
+  for(const t of [0,5000,10000,15000,20000]){if(W<520&&t%10000)continue;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${t?nf(t/1000)+' mil':'0'}</text>`}
+  let yrs='';let start=0;
+  for(const yr of [2018,2019,2020,2021,2022,2023,2024]){const i=pts.findIndex(p=>p[0]===yr);yrs+=`<line x1="${x(i)}" x2="${x(i)}" y1="${mt+h}" y2="${mt+h+5}" stroke="var(--ink)"/><text x="${x(i)+4}" y="${H-8}">${W<520?"'"+String(yr).slice(2):yr}</text>`}
+  const pk=pts.reduce((a,p,i)=>p[2]>pts[a][2]?i:a,0);
+  const pk23=pts.reduce((a,p,i)=>p[0]===2023&&p[2]>(pts[a][0]===2023?pts[a][2]:0)?i:a,0);
+  const lab=(i,t1,anchor)=>`<line x1="${x(i)}" x2="${x(i)-(anchor==='end'?18:-18)}" y1="${y(pts[i][2])}" y2="${y(pts[i][2])}" stroke="var(--ink)"/><text x="${x(i)-(anchor==='end'?22:-22)}" y="${y(pts[i][2])+4}" text-anchor="${anchor}" style="font-weight:600">${t1}</text>`;
+  cv.innerHTML=g+`<path d="${area}" fill="var(--red)" opacity=".9"/>`+yrs+`<line x1="${ml}" x2="${W-mr}" y1="${mt+h}" y2="${mt+h}" stroke="var(--ink)"/>`
+    +lab(pk23,`2023, sem. 20: ${nf(pts[pk23][2])}`,'end')+lab(pk,`2024, sem. 14: ${nf(pts[pk][2])}`,'end');
+};
+const ro1=new ResizeObserver(drawCurve);ro1.observe(cv);
+
+// barras por departamento
+const yr=document.getElementById('yr');
+yr.innerHTML=[2024,2023,2022,2021,2020,2019,2018].map(y=>`<option>${y}</option>`).join('');
+let mode='inc';
+const drawBars=()=>{
+  const k=+yr.value-2018;
+  const rows=D.deps.map(d=>({n:d.n,v:mode==='inc'?d.inc[k]:d.c[k]})).sort((a,b)=>b.v-a.v);
+  const max=rows[0].v||1;
+  document.getElementById('bars').innerHTML=rows.map((r,i)=>`<div class="br${i>4?' lo':''}"><span>${esc(r.n)}</span><i style="width:${(r.v/max*100).toFixed(1)}%"></i><em>${nf(r.v,mode==='inc'?1:0)}</em></div>`).join('');
+};
+const bInc=document.getElementById('bInc'),bCas=document.getElementById('bCas');
+bInc.onclick=()=>{mode='inc';bInc.setAttribute('aria-pressed','true');bCas.setAttribute('aria-pressed','false');drawBars()};
+bCas.onclick=()=>{mode='cas';bCas.setAttribute('aria-pressed','true');bInc.setAttribute('aria-pressed','false');drawBars()};
+yr.onchange=drawBars;drawBars();
+
+// perfil
+const P=D.prof,tot=704097;
+const prow=[['Mujeres',P.sexo.F],['Hombres',P.sexo.M],['0–11 años',P.edad['0-11']],['12–17 años',P.edad['12-17']],['18–29 años',P.edad['18-29']],['30–59 años',P.edad['30-59']],['60 años o más',P.edad['60+']]];
+document.getElementById('prof').innerHTML=prow.map(([l,v])=>`<div class="br"><span>${l}</span><i style="width:${(v/tot*100/0.6).toFixed(1)}%;background:var(--teal)"></i><em>${nf(v/tot*100,1)} %</em></div>`).join('');
+
+// ranking
+document.getElementById('rk').innerHTML=D.rank.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td class="n">${nf(r[1],3)}</td><td><span class="lv ${r[2]}">${r[2]}</span></td></tr>`).join('');
+
+// modelos
+const M=[['Ridge',16.584],['Baseline Naive',20.745],['Random Forest',59.828],['Gradient Boosting',61.366]];
+document.getElementById('models').innerHTML=M.map((m,i)=>`<div class="mrow${i?'':' best'}"><span>${m[0]}</span><i style="width:${(m[1]/62*100).toFixed(1)}%"></i><em>${nf(m[1],1)} %</em></div>`).join('');
+
+// pronóstico por departamento
+const dsel=document.getElementById('dsel'),fcs=document.getElementById('fcs');
+dsel.innerHTML=Object.keys(D.fc).map(n=>`<option>${esc(n)}</option>`).join('');
+const drawFc=()=>{
+  const f=D.fc[dsel.value],W=fcs.clientWidth,H=fcs.clientHeight,ml=W<520?40:52,mr=12,mt=14,mb=30,w=W-ml-mr,h=H-mt-mb;
+  const n=f.real.length,max=Math.max(...f.real,...f.naive,...f.ridge)*1.08;
+  const step=max>8000?2000:max>3000?1000:max>1200?500:200;
+  const x=i=>ml+i*w/(n-1),y=v=>mt+h-v*h/max;
+  const line=(a,c,dash)=>`<path d="${a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${dash?2:2.5}" ${dash?'stroke-dasharray="5 4"':''}/>`;
+  let g='';for(let t=0;t<=max;t+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf(t)}</text>`;
+  let xt='';for(const s of [1,10,20,30,40,52]){const i=Math.min(s-1,n-1);xt+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${s}</text>`}
+  fcs.innerHTML=g+xt+`<line x1="${ml}" x2="${W-mr}" y1="${mt+h}" y2="${mt+h}" stroke="var(--ink)"/>`+line(f.naive,'var(--red)',1)+line(f.ridge,'var(--teal)')+line(f.real,'var(--ink)');
+};
+dsel.onchange=drawFc;const ro2=new ResizeObserver(drawFc);ro2.observe(fcs);
+const F25={"Lima":{"real":[7,9,9,6,19,11,29,30,40,51,75,70,82,190,164,170,184,119,128,89,59,32,20,24,14,4,3,6,2,0,1,0,1,0,2,0,0,1,0,0,1,0,0,0,1,1,1,0,2,0,2,1,0],"naive":[6,7,9,9,6,19,11,29,30,40,51,75,70,82,190,164,170,184,119,128,89,59,32,20,24,14,4,3,6,2,0,1,0,1,0,2,0,0,1,0,0,1,0,0,0,1,1,1,0,2,0,2,1],"ridge":[7.9,8.7,11.0,10.9,7.4,21.3,12.5,31.3,32.3,41.5,52.9,77.1,70.4,80.9,196.7,165.7,165.9,178.2,102.3,112.7,73.2,41.7,18.0,7.6,16.6,8.8,0.0,0.0,3.7,0.3,0.0,0.0,0.0,0.6,0.0,2.0,0.1,0.2,1.6,0.6,0.9,2.1,1.2,1.4,1.6,2.8,3.0,3.0,2.0,4.2,2.1,4.2,3.2]},"San Martín":{"real":[443,637,746,666,700,564,432,442,326,331,298,299,281,279,306,264,246,227,218,203,174,167,171,118,130,136,136,86,111,85,87,71,81,95,87,136,83,139,79,110,118,102,93,110,139,137,144,145,122,160,127,116,164],"naive":[486,443,637,746,666,700,564,432,442,326,331,298,299,281,279,306,264,246,227,218,203,174,167,171,118,130,136,136,86,111,85,87,71,81,95,87,136,83,139,79,110,118,102,93,110,139,137,144,145,122,160,127,116],"ridge":[475.8,421.9,627.8,744.0,645.5,672.5,515.5,368.1,390.7,274.9,291.9,269.3,273.3,261.5,260.0,291.9,246.6,226.7,207.7,198.9,186.5,157.2,151.8,158.8,103.4,118.3,128.0,128.8,76.7,103.4,77.7,80.3,66.4,76.9,94.4,85.6,138.7,80.5,138.5,75.1,105.2,118.3,98.3,90.5,108.2,140.3,138.2,144.2,143.6,116.8,158.1,123.0,109.8]},"Loreto":{"real":[239,284,338,358,291,328,250,240,200,251,304,249,206,195,210,198,164,108,164,138,94,72,79,68,59,59,54,56,56,25,26,39,31,31,31,32,22,35,30,30,34,29,33,30,52,51,39,30,46,52,30,20,22],"naive":[272,239,284,338,358,291,328,250,240,200,251,304,249,206,195,210,198,164,108,164,138,94,72,79,68,59,59,54,56,56,25,26,39,31,31,31,32,22,35,30,30,34,29,33,30,52,51,39,30,46,52,30,20],"ridge":[244.1,213.0,269.8,333.3,355.4,279.7,314.9,230.3,218.8,182.2,238.8,302.5,241.1,192.1,179.1,196.7,188.3,153.1,93.3,155.8,132.1,84.8,63.8,71.9,64.0,56.9,58.5,53.6,56.8,57.6,24.1,25.7,41.6,33.9,35.0,35.1,36.0,25.7,40.0,35.2,35.0,39.9,34.1,38.7,35.7,59.4,58.6,44.4,34.3,51.3,58.7,34.9,23.8]},"Cajamarca":{"real":[20,26,20,34,42,58,77,72,108,178,246,317,446,689,708,605,560,386,294,206,125,142,111,84,104,74,89,55,49,31,45,36,28,28,22,18,23,20,20,17,11,7,11,7,5,6,8,5,5,3,7,12,5],"naive":[15,20,26,20,34,42,58,77,72,108,178,246,317,446,689,708,605,560,386,294,206,125,142,111,84,104,74,89,55,49,31,45,36,28,28,22,18,23,20,20,17,11,7,11,7,5,6,8,5,5,3,7,12],"ridge":[18.2,23.7,29.7,22.9,37.4,45.7,62.0,81.7,74.1,111.0,185.3,255.4,326.7,457.8,710.2,715.5,581.5,517.5,321.5,227.7,149.8,75.9,112.1,90.7,67.8,95.2,64.2,82.1,47.6,40.5,24.2,40.2,33.5,25.1,26.4,20.0,16.7,23.1,20.4,20.8,17.9,11.4,7.7,12.6,9.0,7.2,8.8,11.1,8.1,8.2,6.1,10.5,16.2]},"Piura":{"real":[33,48,45,58,40,50,53,40,46,45,40,36,58,54,45,30,30,24,27,25,23,22,17,15,23,8,10,15,9,5,6,10,10,6,7,7,12,3,5,4,7,3,9,6,10,11,8,4,3,2,3,4,3],"naive":[37,33,48,45,58,40,50,53,40,46,45,40,36,58,54,45,30,30,24,27,25,23,22,17,15,23,8,10,15,9,5,6,10,10,6,7,7,12,3,5,4,7,3,9,6,10,11,8,4,3,2,3,4],"ridge":[33.3,30.4,49.2,48.0,62.5,42.7,52.1,55.9,41.0,47.8,46.7,41.0,37.1,60.8,56.5,45.7,29.1,28.5,23.2,27.3,26.1,23.9,23.1,17.6,15.6,24.7,8.7,10.9,17.1,10.5,6.8,8.0,12.7,13.2,8.9,10.0,10.2,15.9,6.4,8.5,8.0,11.3,7.6,14.1,11.1,15.3,16.6,13.0,8.8,7.7,7.0,8.4,9.8]}};
+const d25=document.getElementById('dsel25'),f25=document.getElementById('fcs25');
+d25.innerHTML=Object.keys(F25).map(n=>`<option>${esc(n)}</option>`).join('');
+const drawF25=()=>{
+  const f=F25[d25.value],W=f25.clientWidth,H=f25.clientHeight,ml=W<520?36:46,mr=12,mt=14,mb=30,w=W-ml-mr,h=H-mt-mb;
+  const n=f.real.length,max=Math.max(...f.real,...f.naive,...f.ridge)*1.1||1;
+  const step=max>600?200:max>250?100:max>100?50:20;
+  const x=i=>ml+i*w/(n-1),y=v=>mt+h-v*h/max;
+  const line=(a,c,dash)=>`<path d="${a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${dash?2:2.5}" ${dash?'stroke-dasharray="5 4"':''}/>`;
+  let g='';for(let t=0;t<=max;t+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf(t)}</text>`;
+  let xt='';for(const s of [1,10,20,30,40,53]){const i=Math.min(s-1,n-1);xt+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${s}</text>`}
+  f25.innerHTML=g+xt+`<line x1="${ml}" x2="${W-mr}" y1="${mt+h}" y2="${mt+h}" stroke="var(--ink)"/>`+line(f.naive,'var(--red)',1)+line(f.ridge,'var(--teal)')+line(f.real,'var(--ink)');
+};
+d25.onchange=drawF25;const ro3=new ResizeObserver(drawF25);ro3.observe(f25);
+// Fase 2: error por horizonte
+const HZ=[[1,24.1],[2,36.6],[3,47.7],[4,57.3],[6,71.7],[8,82.0]];
+document.getElementById('hzs').innerHTML=HZ.map(([s,v])=>`<div class="hz${v>45?' bad':''}"><span>${s} semana${s>1?'s':''}</span><i style="width:${(v/85*100).toFixed(1)}%"></i><em>${nf(v,1)} %</em></div>`).join('');
+// Fase 2: banda de pronóstico 2024
+const B={"La Libertad":{"s":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"real":[372,359,481,657,1009,1415,1937,2792,3854,3888,4382,3996,3512,4055,3954,3533,2575,2065,1306,1153,729,515,350,281,189,100,79,67,44,30,21,15,18,20,25,10,8,11,4,14,7,10,5,8,11,8,13,2,8,11,14,9],"p":[153,381,366,486,669,1032,1456,1986,2865,3949,3890,4308,3805,3196,3793,3694,3242,2221,1673,928,850,503,334,226,187,126,51,45,44,28,19,13,9,14,18,24,8,6,10,3,14,7,10,5,8,12,9,15,3,9,13,16],"lo":[96,234,230,305,422,654,923,1258,1816,2503,2466,2738,2447,2047,2442,2379,2089,1454,1105,616,565,334,223,151,125,85,35,31,30,20,13,9,6,9,12,16,5,3,6,1,8,4,5,2,4,6,4,6,1,3,5,6],"hi":[218,555,536,716,1039,1613,2276,3137,4566,6292,6199,6841,6063,5020,5992,5801,5073,3487,2628,1441,1330,781,519,353,292,202,82,73,70,46,31,21,15,24,30,40,14,10,18,5,26,14,19,11,16,23,17,27,5,17,24,28]},"Lima":{"s":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"real":[31,44,74,128,284,494,857,1501,2333,3380,4687,5291,6142,8712,9132,10256,8461,7690,6508,4487,3092,1635,979,587,381,198,137,55,48,32,24,17,11,16,25,12,15,10,10,14,8,3,6,11,6,5,4,3,10,6,6,6],"p":[22,32,46,78,136,302,523,903,1578,2440,3509,4830,5354,6119,8766,9065,10072,7966,6927,5697,3557,2247,873,380,197,135,59,53,3,16,16,13,11,7,14,25,11,14,9,9,14,8,3,6,12,7,6,5,4,12,8,8],"lo":[13,19,29,49,85,191,331,572,1000,1546,2224,3070,3444,3918,5645,5839,6489,5218,4576,3782,2365,1496,583,255,132,91,40,37,2,11,10,9,8,4,9,16,7,9,5,5,8,4,1,3,6,3,3,2,1,5,3,3],"hi":[31,47,68,115,211,472,818,1426,2516,3888,5591,7669,8531,9608,13847,14235,15757,12508,10878,8845,5564,3488,1355,594,307,215,95,86,5,27,25,22,19,11,23,40,19,25,17,17,27,15,6,13,23,14,12,10,8,23,15,14]},"Loreto":{"s":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"real":[54,101,94,130,74,95,115,137,138,164,179,184,106,211,181,163,154,129,202,174,141,115,84,79,82,69,68,73,40,50,34,43,47,63,63,93,107,87,82,106,94,144,205,183,299,425,534,427,430,354,318,272],"p":[71,57,106,101,137,76,95,118,141,143,168,182,184,97,210,180,156,149,118,200,172,133,106,71,70,78,66,67,73,38,49,34,44,51,68,68,99,114,90,83,108,95,150,216,188,309,442,550,423,411,325,284],"lo":[44,35,67,63,86,48,60,75,89,90,106,115,118,62,135,115,100,97,78,133,114,88,70,47,47,52,45,47,50,26,33,23,30,34,45,45,65,74,57,48,63,52,78,113,98,159,220,264,199,184,144,121],"hi":[101,83,157,149,214,119,148,188,225,228,268,289,294,154,332,283,245,235,186,311,269,207,165,112,110,124,106,108,116,61,79,55,72,83,110,111,168,194,160,148,195,171,269,392,342,567,799,995,766,744,579,485]},"Piura":{"s":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"real":[271,288,350,429,559,739,985,1389,1763,1998,2385,2475,1956,2555,2280,2046,1749,1292,1251,1134,840,556,370,339,288,163,161,124,79,50,54,34,58,52,42,70,56,62,36,75,58,64,64,74,76,76,75,84,92,84,59,37],"p":[149,271,291,355,434,565,751,1003,1421,1796,2007,2377,2425,1812,2434,2138,1864,1567,1064,1062,984,699,425,249,248,229,116,129,99,58,36,44,28,57,53,42,73,57,63,35,77,60,65,66,76,78,78,76,86,94,85,57],"lo":[93,167,183,223,274,358,476,635,900,1138,1272,1511,1560,1160,1567,1377,1200,1026,703,705,654,465,284,166,167,154,79,90,68,40,24,30,19,38,35,27,48,37,40,20,44,32,34,35,39,40,38,36,40,42,37,24],"hi":[212,395,427,523,675,883,1175,1585,2264,2863,3199,3775,3864,2845,3846,3358,2916,2462,1672,1650,1540,1085,661,388,388,365,187,207,158,93,57,72,45,93,87,68,123,98,112,64,138,108,118,121,138,144,141,139,155,171,152,98]},"San Martín":{"s":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"real":[218,203,228,182,234,217,224,195,265,232,234,241,190,246,228,239,208,263,230,248,228,207,188,161,146,129,139,112,110,98,116,108,98,117,99,110,109,115,100,147,139,149,184,253,282,293,335,318,382,422,465,486],"p":[148,213,199,224,174,227,210,215,185,258,224,223,232,173,236,218,228,196,253,219,236,216,190,172,143,130,115,129,102,101,91,111,104,93,114,95,107,107,112,97,147,139,148,185,257,286,293,332,309,374,416,457],"lo":[93,131,125,141,109,143,133,136,117,164,142,141,149,111,151,140,147,128,167,145,156,143,127,115,96,88,78,90,70,71,61,76,71,63,76,63,70,70,72,57,85,76,77,97,134,147,146,159,145,167,184,196],"hi":[211,310,293,331,271,355,329,340,296,412,358,355,370,273,373,343,357,308,397,340,369,335,295,268,224,208,185,207,163,163,144,179,169,151,186,154,180,182,200,173,265,250,266,337,468,525,530,602,558,676,742,780]}};
+const bsel=document.getElementById('bsel'),fbs=document.getElementById('fbs');
+bsel.innerHTML=['Piura','Lima','La Libertad','San Martín','Loreto'].map(n=>`<option>${esc(n)}</option>`).join('');
+const drawB=()=>{
+  const f=B[bsel.value],W=fbs.clientWidth,H=fbs.clientHeight,ml=W<520?40:52,mr=12,mt=14,mb=30,w=W-ml-mr,h=H-mt-mb;
+  const n=f.real.length,max=Math.max(...f.real,...f.hi)*1.05||1;
+  const step=max>12000?4000:max>6000?2000:max>3000?1000:max>1200?500:max>500?200:100;
+  const x=i=>ml+i*w/(n-1),y=v=>mt+h-v*h/max;
+  const line=(a,c)=>`<path d="${a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+  const band=`<path d="${f.hi.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}${f.lo.map((v,i)=>'L'+x(n-1-i).toFixed(1)+','+y(f.lo[n-1-i]).toFixed(1)).join('')}Z" fill="var(--teal)" opacity=".22"/>`;
+  let g='';for(let t=0;t<=max;t+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${nf(t)}</text>`;
+  let xt='';for(const s of [1,10,20,30,40,52]){const i=Math.min(s-1,n-1);xt+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${s}</text>`}
+  fbs.innerHTML=g+xt+band+`<line x1="${ml}" x2="${W-mr}" y1="${mt+h}" y2="${mt+h}" stroke="var(--ink)"/>`+line(f.p,'var(--teal)')+line(f.real,'var(--ink)');
+};
+bsel.onchange=drawB;const ro4=new ResizeObserver(drawB);ro4.observe(fbs);
+}
+</script>
+</body>
+</html>
