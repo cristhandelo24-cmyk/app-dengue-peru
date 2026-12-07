@@ -51,7 +51,8 @@ except ValueError as e:
     st.error(str(e))
     st.stop()
 
-t1, t2, t3, t4, t5 = st.tabs(["Calidad", "Evolución", "Departamentos", "Ranking", "Pronóstico"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["Calidad", "Evolución", "Departamentos", "Ranking", "Pronóstico",
+                                  "Clima (ejemplo)"])
 
 with t1:
     st.subheader("Controles de calidad")
@@ -130,3 +131,49 @@ with t5:
                                .to_csv(index=False).encode("utf-8-sig"), "pronosticos.csv", "text/csv")
         except ValueError as e:
             st.error(str(e))
+
+
+# ---------------------------------------------------------------------------
+# Pestaña 6: ejemplo de clima (prueba de concepto; el pronóstico NO usa clima)
+# ---------------------------------------------------------------------------
+@st.cache_data(show_spinner="Descargando clima de Open-Meteo…")
+def clima(lat, lon, anio):
+    return pl.clima_semanal(lat, lon, anio)
+
+
+with t6:
+    st.subheader("Ejemplo: ¿la lluvia anticipa los casos de dengue?")
+    st.caption("Prueba de concepto. El clima viene de ERA5 (Open-Meteo, gratuito) para una ciudad de "
+               "referencia del departamento. El pronóstico de la pestaña anterior todavía NO usa clima.")
+    semanal["cod2"] = semanal["cod_dep"].astype(str).str.zfill(2)
+    deps_clima = (semanal[semanal["cod2"].isin(pl.CIUDADES_CLIMA)]
+                  .drop_duplicates("cod2").set_index("cod2")["departamento"].sort_values())
+    c1, c2 = st.columns(2)
+    nombre = c1.selectbox("Departamento", list(deps_clima.values),
+                          index=list(deps_clima.values).index("PIURA") if "PIURA" in deps_clima.values else 0,
+                          key="clima_dep")
+    cod = deps_clima[deps_clima == nombre].index[0]
+    anios_c = sorted(semanal["anio"].unique(), reverse=True)
+    anio_c = c2.selectbox("Año", anios_c, index=anios_c.index(2023) if 2023 in anios_c else 0, key="clima_anio")
+    ciudad, lat, lon = pl.CIUDADES_CLIMA[cod]
+    try:
+        cl = clima(lat, lon, int(anio_c))
+    except Exception as e:
+        st.warning(f"No se pudo descargar el clima en este momento ({type(e).__name__}). Inténtalo de nuevo.")
+        st.stop()
+    casos_dep = semanal[(semanal["cod2"] == cod) & (semanal["anio"] == anio_c)][["semana", "casos"]]
+    df = casos_dep.merge(cl, on="semana", how="inner")
+    st.markdown(f"**Ciudad de referencia:** {ciudad}")
+    st.line_chart(df.set_index("semana")[["casos"]], y_label="Casos por semana")
+    st.bar_chart(df.set_index("semana")[["lluvia_mm"]], y_label="Lluvia (mm por semana)")
+    st.line_chart(df.set_index("semana")[["temp_c"]], y_label="Temperatura media (°C)")
+    corr = pl.correlacion_rezagos(df)
+    st.markdown("**Correlación entre los casos y el clima de semanas anteriores**")
+    st.dataframe(corr.rename(columns={"semanas_antes": "clima de hace (semanas)",
+                                      "corr_lluvia": "correlación con lluvia",
+                                      "corr_temperatura": "correlación con temperatura"}),
+                 hide_index=True)
+    mejor = corr.loc[corr["corr_lluvia"].abs().idxmax()]
+    st.info(f"En {nombre.title()} ({anio_c}), la lluvia se relaciona más con los casos "
+            f"{int(mejor.semanas_antes)} semanas después (correlación {mejor.corr_lluvia:+.2f}). "
+            "Correlación no es causa: es una pista para probar el clima en el modelo.")
