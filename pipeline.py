@@ -279,3 +279,56 @@ def pronostico_proximas(semanal: pd.DataFrame, horizontes=(1, 2), nivel: float =
             "pronostico": p.round(0), "limite_inf": np.clip(np.expm1(np.log1p(p) + ql), 0, None).round(0),
             "limite_sup": np.expm1(np.log1p(p) + qh).round(0)}))
     return pd.concat(salida).sort_values(["horizonte_semanas", "pronostico"], ascending=[True, False])
+
+
+# ---------------------------------------------------------------------------
+# Ejemplo de clima (prueba de concepto; NO se usa en el pronóstico)
+# ---------------------------------------------------------------------------
+# Ciudad de referencia por código de departamento (ubigeo). Donde la capital está en
+# la sierra se usa una ciudad de selva o costa con dengue del mismo departamento.
+CIUDADES_CLIMA = {
+    "01": ("Bagua", -5.64, -78.53), "02": ("Chimbote", -9.07, -78.59),
+    "03": ("Abancay", -13.63, -72.88), "04": ("Arequipa", -16.40, -71.54),
+    "05": ("Ayacucho", -13.16, -74.22), "06": ("Jaén", -5.71, -78.81),
+    "07": ("Callao", -12.05, -77.12), "08": ("Quillabamba", -12.86, -72.69),
+    "10": ("Tingo María", -9.30, -76.00), "11": ("Ica", -14.07, -75.73),
+    "12": ("La Merced", -11.05, -75.33), "13": ("Trujillo", -8.11, -79.03),
+    "14": ("Chiclayo", -6.77, -79.84), "15": ("Lima", -12.05, -77.04),
+    "16": ("Iquitos", -3.75, -73.25), "17": ("Puerto Maldonado", -12.59, -69.19),
+    "18": ("Moquegua", -17.19, -70.94), "19": ("Oxapampa", -10.58, -75.40),
+    "20": ("Piura", -5.19, -80.63), "21": ("Puno", -15.84, -70.02),
+    "22": ("Tarapoto", -6.49, -76.37), "24": ("Tumbes", -3.57, -80.45),
+    "25": ("Pucallpa", -8.38, -74.55),
+}
+
+
+def clima_semanal(lat: float, lon: float, anio: int) -> pd.DataFrame:
+    """Descarga el clima diario de un año (ERA5, vía la API gratuita de Open-Meteo) y lo
+    resume por semana: lluvia total (mm) y temperatura media (°C).
+    La semana se aproxima como bloques de 7 días desde el 1 de enero (no es la semana
+    epidemiológica exacta del MINSA)."""
+    import json
+    import urllib.request
+    url = ("https://archive-api.open-meteo.com/v1/archive"
+           f"?latitude={lat}&longitude={lon}&start_date={anio}-01-01&end_date={anio}-12-31"
+           "&daily=precipitation_sum,temperature_2m_mean&timezone=America%2FLima")
+    with urllib.request.urlopen(url, timeout=30) as r:
+        d = json.load(r)["daily"]
+    dia = pd.DataFrame({"fecha": pd.to_datetime(d["time"]),
+                        "lluvia_mm": d["precipitation_sum"],
+                        "temp_c": d["temperature_2m_mean"]})
+    dia["semana"] = ((dia["fecha"].dt.dayofyear - 1) // 7 + 1).clip(upper=52)
+    return (dia.groupby("semana", as_index=False)
+               .agg(lluvia_mm=("lluvia_mm", "sum"), temp_c=("temp_c", "mean"))
+               .round(1))
+
+
+def correlacion_rezagos(casos_clima: pd.DataFrame, max_rezago: int = 8) -> pd.DataFrame:
+    """Correlación entre los casos de una semana y la lluvia / temperatura de k semanas antes.
+    Un valor alto con rezago de varias semanas sugiere que el clima "anticipa" los casos."""
+    filas = []
+    for k in range(max_rezago + 1):
+        filas.append({"semanas_antes": k,
+                      "corr_lluvia": casos_clima["casos"].corr(casos_clima["lluvia_mm"].shift(k)),
+                      "corr_temperatura": casos_clima["casos"].corr(casos_clima["temp_c"].shift(k))})
+    return pd.DataFrame(filas).round(2)
